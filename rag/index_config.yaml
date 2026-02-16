@@ -1,0 +1,183 @@
+# Azure AI Search RAG Indexing Configuration for Life Insurance Underwriting Rules
+
+indexing:
+  source_documents:
+    - path: "../rules/current/Life_Insurance_Underwriting_Rule_Framework.pdf"
+      document_type: "pdf"
+      description: "Official underwriting rules - single source of truth"
+      
+  preprocessing:
+    ocr_enabled: false  # PDF is text-based, not scanned
+    language: "en"
+    extract_tables: true  # Extract pricing tables for BMI/age-based multipliers
+    preserve_formatting: true  # Keep bullet points and numbered lists
+    
+  chunking:
+    strategy: "semantic"  # Use semantic chunking vs fixed-size for coherent rule blocks
+    chunk_size: 512  # tokens per chunk
+    chunk_overlap: 50  # tokens overlap to prevent context loss at boundaries
+    min_chunk_size: 100  # Discard smaller chunks that lack context
+    respect_boundaries: true  # Don't split mid-sentence or mid-paragraph
+    
+  embedding:
+    model: "text-embedding-3-small"  # OpenAI embedding model
+    dimensions: 1536
+    batch_size: 16
+    normalize: true  # Normalize vectors for cosine similarity
+    
+  metadata:
+    extract_fields:
+      section:
+        type: "string"
+        source: "heading_tags"  # Auto-extract from H1/H2/H3 tags in PDF
+        description: "Section name like 'BMI Guidelines', 'Tobacco Use Policy'"
+      
+      rule_type:
+        type: "string"
+        source: "pattern_matching"
+        values: ["BMI", "Tobacco", "Diabetes", "Hypertension", "Medications", "Alcohol", "Driving", "Financial"]
+        description: "Primary risk category for this chunk"
+      
+      tier_mentions:
+        type: "array"
+        source: "keyword_extraction"
+        values: ["Preferred Plus", "Preferred", "Standard Plus", "Standard", "Rated", "Declined"]
+        description: "Which tiers are discussed in this chunk"
+      
+      page_number:
+        type: "integer"
+        source: "auto_extract"
+        description: "Source page number in PDF"
+      
+      effective_date:
+        type: "date"
+        default: "2024-01-01"
+        description: "Rule version effective date"
+      
+      contains_table:
+        type: "boolean"
+        source: "auto_detect"
+        description: "Whether chunk contains pricing/threshold tables"
+
+# Azure AI Search Index Settings
+azure_ai_search:
+  service_name: "${AZURE_SEARCH_SERVICE_NAME}"  # Environment variable
+  index_name: "life-insurance-underwriting-rules"
+  api_version: "2024-07-01"
+  
+  index_schema:
+    fields:
+      - name: "chunk_id"
+        type: "Edm.String"
+        key: true
+        searchable: false
+        
+      - name: "content"
+        type: "Edm.String"
+        searchable: true
+        analyzer: "en.microsoft"  # English language analyzer
+        
+      - name: "content_vector"
+        type: "Collection(Edm.Single)"
+        searchable: true
+        dimensions: 1536
+        vector_search_profile: "hybrid-profile"
+        
+      - name: "section"
+        type: "Edm.String"
+        searchable: true
+        filterable: true
+        facetable: true
+        
+      - name: "rule_type"
+        type: "Edm.String"
+        searchable: true
+        filterable: true
+        facetable: true
+        
+      - name: "tier_mentions"
+        type: "Collection(Edm.String)"
+        searchable: true
+        filterable: true
+        
+      - name: "page_number"
+        type: "Edm.Int32"
+        filterable: true
+        sortable: true
+        
+      - name: "contains_table"
+        type: "Edm.Boolean"
+        filterable: true
+  
+  # Semantic ranking configuration for Azure AI Search
+  semantic_configuration:
+    name: "underwriting-semantic-config"
+    prioritized_fields:
+      title_field: "section"
+      content_fields:
+        - "content"
+      keywords_fields:
+        - "rule_type"
+        - "tier_mentions"
+  
+  # Vector search configuration
+  vector_search:
+    algorithms:
+      - name: "hnsw-algorithm"
+        kind: "hnsw"  # Hierarchical Navigable Small World algorithm
+        parameters:
+          m: 4  # Number of bi-directional links
+          ef_construction: 400
+          ef_search: 500
+          metric: "cosine"
+    
+    profiles:
+      - name: "hybrid-profile"
+        algorithm: "hnsw-algorithm"
+        vectorizer: "openai-vectorizer"
+    
+    vectorizers:
+      - name: "openai-vectorizer"
+        kind: "azureOpenAI"
+        azure_open_ai_parameters:
+          resource_uri: "${AZURE_OPENAI_ENDPOINT}"
+          deployment_id: "text-embedding-3-small"
+          api_key: "${AZURE_OPENAI_KEY}"
+
+# Search Configuration
+search:
+  search_type: "hybrid"  # Combine vector + keyword search
+  
+  hybrid_parameters:
+    keyword_weight: 0.3  # 30% weight to keyword (BM25) search
+    vector_weight: 0.7   # 70% weight to vector (semantic) search
+    
+  retrieval:
+    top_k: 5  # Retrieve top 5 most relevant chunks per query
+    min_score: 0.75  # Minimum similarity threshold (0-1 scale)
+    
+  reranking:
+    enabled: true
+    model: "ms-marco-MiniLM-L-12-v2"  # Cross-encoder reranking model
+    top_n: 5  # Re-rank top 5 from initial retrieval
+    
+  query_enhancement:
+    enable_spelling_correction: true
+    enable_query_expansion: false  # Disable to prevent hallucination risk
+    
+  filtering:
+    # Allow filtering by rule_type, e.g., only retrieve BMI rules
+    filter_by_metadata: true
+    
+# Performance Settings
+performance:
+  caching:
+    enabled: true
+    ttl: 3600  # Cache results for 1 hour
+    
+  indexing:
+    batch_size: 10  # Index 10 chunks at a time
+    parallel_uploads: 4  # Upload 4 batches in parallel
+    
+  search:
+    timeout_seconds: 10  # Search timeout

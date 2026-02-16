@@ -1,0 +1,48 @@
+azure_ai_foundry:
+  hub:
+    name: "aih-insurance-underwriting-prod"
+    location: "eastus"
+    
+  project:
+    name: "aip-underwriting-agents-prod"
+    
+  agent:
+    name: "underwriting-agent-v1"
+    model:
+      deployment_name: "gpt-4-turbo"  # or gpt-4o
+      version: "2024-11-20"
+      type: "Standard"  # or Provisioned
+      tokens_per_minute: 150000
+      
+    parameters:
+      temperature: 0.1  # Low for consistency
+      top_p: 0.95
+      max_tokens: 4096
+      presence_penalty: 0
+      frequency_penalty: 0
+      
+    tools:
+      - type: "code_interpreter"
+        enabled: false  # No code execution needed
+      - type: "file_search"
+        enabled: true
+        file_search:
+          vector_store_id: "vs_underwriting_rules"  # Created separately
+          max_num_results: 5
+          
+    instructions_file: "prompts/system_prompt.txt"
+    
+safety:
+  content_filter: "default"
+  custom_blocklist:
+    - "racial slurs"
+    - "discriminatory language"
+    - "profanity"
+    
+rag:
+  vector_store_name: "vs_underwriting_rules"
+  azure_ai_search:
+    endpoint: "https://ais-insurance-underwriting-prod.search.windows.net"
+    index_name: "idx-underwriting-rules"
+    api_version: "2023-11-01"
+    semantic_configuration: "underwriting-semantic-config"

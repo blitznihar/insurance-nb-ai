@@ -1,0 +1,45 @@
+# OpenAI Embedding Configuration for Life Insurance Underwriting RAG
+
+embedding:
+  provider: "azure_openai"  # or "openai" for OpenAI API
+  
+  # Azure OpenAI settings
+  azure_openai:
+    endpoint: "${AZURE_OPENAI_ENDPOINT}"  # e.g., https://YOUR-RESOURCE.openai.azure.com/
+    api_key: "${AZURE_OPENAI_KEY}"  # Use environment variable for security
+    api_version: "2024-02-01"
+    deployment_name: "text-embedding-3-small"  # Your deployment name
+  
+  # Model configuration
+  model:
+    name: "text-embedding-3-small"
+    dimensions: 1536  # Default for text-embedding-3-small
+    max_tokens: 8191  # Max input tokens for this model
+    encoding: "cl100k_base"  # Tokenizer encoding
+  
+  # Embedding generation settings
+  generation:
+    batch_size: 16  # Process 16 chunks at a time
+    max_retries: 3  # Retry failed embeddings
+    timeout_seconds: 30
+    normalize_vectors: true  # L2 normalization for cosine similarity
+  
+  # Cost optimization
+  caching:
+    enabled: true  # Cache embeddings to avoid re-computing
+    cache_path: "./rag/.embedding_cache"
+    ttl_days: 90  # Cache for 90 days
+  
+  # Quality settings
+  preprocessing:
+    # Clean text before embedding
+    remove_excess_whitespace: true
+    lowercase: false  # Keep original casing for proper nouns
+    remove_special_chars: false  # Keep formatting for rule text
+  
+# Cost tracking (text-embedding-3-small pricing)
+cost:
+  model: "text-embedding-3-small"
+  price_per_1k_tokens: 0.00002  # $0.02 per 1M tokens
+  estimated_total_tokens: 100000  # Estimate for full rule book
+  estimated_cost: 2.00  # USD

@@ -1,0 +1,5 @@
+{"question": "What tier does a non-smoker with BMI 26.5 qualify for?", "expected_answer": "Standard Plus", "expected_multiplier": 1.00, "rule_section": "BMI Pricing"}
+{"question": "If I smoke 5 cigarettes per day, what's the premium impact?", "expected_answer": "Tobacco user rates apply, typically 25% increase", "rule_section": "Tobacco Rules"}
+{"question": "I have Type 2 diabetes with HbA1c of 7.2%. Am I eligible?", "expected_answer": "Yes, Standard tier with medication compliance", "rule_section": "Diabetes"}
+{"question": "What if my BMI is 35?", "expected_answer": "Rated tier, requires medical exam, multiplier 1.50-2.00", "rule_section": "BMI Pricing"}
+{"question": "I quit smoking 11 months ago. Do I get non-smoker rates?", "expected_answer": "No, must be tobacco-free for 12 months", "rule_section": "Tobacco Reconsideration"}

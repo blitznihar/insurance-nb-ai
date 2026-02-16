@@ -1,0 +1,267 @@
+# ===================================
+# Life Insurance Underwriting AI Project - .gitignore
+# ===================================
+
+# ============ Secrets & Credentials ============
+# NEVER commit credentials or API keys
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets.yaml
+credentials.json
+
+# Azure credentials
+azure.conf
+.azure/
+
+# ============ Python ============
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+test-results/
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+.virtualenv/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# Poetry
+poetry.lock
+
+# ============ AI/ML Specific ============
+# Model checkpoints and weights (if training custom models)
+*.h5
+*.pkl
+*.joblib
+*.ckpt
+checkpoints/
+models/saved/
+
+# Embedding cache (can be regenerated)
+rag/.embedding_cache/
+*.embeddings
+*.npy
+*.npz
+
+# Large data files
+*.parquet
+*.feather
+
+# Evaluation results (can be regenerated, but you may want to keep some)
+evaluation/results/run_*/
+evaluation/results/*.html
+evaluation/results/*.csv
+evaluation/results/*.log
+
+# Keep example results or baseline (optional - uncomment to keep)
+# !evaluation/results/baseline/
+
+# Logs
+*.log
+logs/
+*.out
+
+# ============ Azure AI Search ============
+# Index metadata (regenerated during indexing)
+.search_index/
+index_metadata.json
+
+# ============ IDE & Editor ============
+# VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+.idea_modules/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# ============ Operating System ============
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+.directory
+.Trash-*
+.nfs*
+
+# ============ Documentation ============
+# Build artifacts from doc generators
+docs/_build/
+docs/_static/
+docs/_templates/
+site/
+
+# ============ Data Files ============
+# Sensitive rule books (may contain proprietary information)
+rules/**/*.pdf
+# Exception: keep example/test rule books
+!rules/examples/*.pdf
+
+# Applicant data (NEVER commit PII/PHI)
+data/applicants/
+data/personal_info/
+*.csv
+# Exception: keep anonymized test data
+!evaluation/test_cases.jsonl
+!data/test/*.csv
+
+# ============ Temporary Files ============
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+tmp/
+temp/
+
+# ============ Dependencies ============
+node_modules/
+package-lock.json
+yarn.lock
+
+# ============ Monitoring & Profiling ============
+*.prof
+.profiling/
+.benchmarks/
+
+# ============ Docker (if used) ============
+docker-compose.override.yml
+.dockerignore
+
+# ============ Application Specific ============
+# Session data (if implementing stateful sessions)
+sessions/
+*.session
+
+# Cache directories
+.cache/
+*.cache
+
+# Database files (if using local SQLite for testing)
+*.db
+*.sqlite
+*.sqlite3
+
+# ============ Keep These Files ============
+# Configuration templates and examples should be committed
+!.env.example
+!config.example.yaml
+
+# Documentation and README files
+!README.md
+!*/README.md
+!docs/**/*.md
+
+# Test fixtures and example data
+!tests/fixtures/
+!evaluation/test_cases.jsonl

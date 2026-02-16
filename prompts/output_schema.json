@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Life Insurance Underwriting Decision Output Schema",
+  "description": "Strict JSON schema for AI agent final underwriting decisions",
+  "type": "object",
+  "required": [
+    "decision",
+    "tier",
+    "premium_multiplier",
+    "explanation",
+    "top_factors",
+    "reconsideration_path"
+  ],
+  "properties": {
+    "decision": {
+      "type": "string",
+      "enum": ["Approved", "Declined", "Manual Review"],
+      "description": "Final underwriting decision"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "Preferred Plus",
+        "Preferred",
+        "Standard Plus",
+        "Standard",
+        "Rated",
+        "Declined"
+      ],
+      "description": "Risk tier classification based on underwriting rules"
+    },
+    "premium_multiplier": {
+      "type": "number",
+      "minimum": 0.75,
+      "maximum": 3.0,
+      "description": "Premium multiplier based on tier: Preferred Plus (0.75-0.90), Preferred (0.90-1.00), Standard Plus (1.00-1.15), Standard (1.15-1.50), Rated (1.50-3.00)"
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 50,
+      "maxLength": 500,
+      "description": "Plain English explanation of the decision (2-3 sentences), empathetic and clear"
+    },
+    "top_factors": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "description": "Exactly 5 most impactful factors ordered by importance, include both positive and negative",
+      "items": {
+        "type": "object",
+        "required": ["factor", "impact"],
+        "properties": {
+          "factor": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100,
+            "description": "Name of the risk factor (e.g., 'Non-tobacco user for 24 months', 'BMI 26.5 - Standard Plus range')"
+          },
+          "impact": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200,
+            "description": "Description of impact (Positive/Negative/Neutral) with brief explanation"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "reconsideration_path": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 300,
+      "description": "Specific, actionable guidance on how applicant can improve their tier or eligibility based on retrieved rules. If no improvement possible, state 'No reconsideration path available at this time.'"
+    }
+  },
+  "additionalProperties": false
+}
